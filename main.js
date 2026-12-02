@@ -5,7 +5,7 @@ const WORKS = [
     title: "近未来怪談",
     en: "Near-Future Ghost Stories",
     genre: "SFホラーコメディ",
-    meta: ["SFホラーコメディ", "約20分", "2026年"],
+    meta: ["SFホラーコメディ", "約20分", "2026年", "15.8万回再生"],
     text: "舞台は、AIやロボットが暮らしに溶け込んだ10〜20年後の日本。呪いのビデオ、呪いのメールと時代ごとに形を変えてきた「呪い」は、この未来でどんな姿になるのか。「AI暴走防止法」や未来の認証システムなど、本当にありそうな技術や制度を細かく作り込んだ、少し不気味で、どこか笑えるホラーコメディです。",
     badges: [],
     credit: "企画・脚本・監督・映像制作：ポコAI",
@@ -15,9 +15,9 @@ const WORKS = [
     title: "ラブ&イーツ",
     en: "LOVE & EATS",
     genre: "ブラックラブコメ",
-    meta: ["ブラックラブコメ", "約23分", "2026年", "4.1万回再生"],
+    meta: ["ブラックラブコメ", "約23分", "2026年", "4.9万回再生"],
     text: "人生を終わらせるために樹海へ来た青年・ユウタ。そこで出会ったのは、人間を「食べ物」として見る化け物だった。どうせ死ぬなら、死ぬ気でナンパでもしてみるか――。すべてを諦めたからこそ踏み出した一歩が、ユウタの日々を少しずつ変えていく。社会からはみ出した2人の、ブラック“ラブ”コメディです。",
-    badges: [],
+    badges: [{ label: "GMO Design Award 2026 ビジュアル部門 入選（最終審査中）", award: true, mark: "入選作" }],
     credit: "企画・脚本・演出・編集・制作：ポコAI",
   },
   {
@@ -27,7 +27,7 @@ const WORKS = [
     genre: "SFアクション",
     meta: ["第1話", "SFアクション・頭脳戦", "約15分", "2026年"],
     text: "世界征服を目指す青年トーイチと、彼が作ったAI「ポコちゃん」。世界規模のサイバー攻撃を始めたトーイチたちの前に、地球侵略をたくらむ宇宙人が現れ、計画が狂い始める。世界征服をねらうトーイチたち、宇宙人、そして人類。目的も力も違う三つの勢力がさぐり合う、三つ巴の頭脳戦です。",
-    badges: [{ label: "COLOTEK AIアニメコンテスト Best Story賞", award: true }],
+    badges: [{ label: "COLOTEK AIアニメコンテスト Best Story賞", award: true, mark: "受賞作" }],
     credit: "制作：ポコAI",
   },
 ];
@@ -37,7 +37,7 @@ const SERIES = [
   {
     id: "dEIyjPU9bGA",
     title: "300年後の日本をのぞく。",
-    views: "44.7万",
+    views: "45.1万",
     text: "江戸時代の人には、空を飛ぶ乗り物も、地球の裏側と話せる道具も想像できなかったはずです。それなら、300年後の日本が今と大きく違っていても不思議ではありません。今の技術や社会の動きから考えた「ありえる未来」を、映像・声・音楽まですべてAIで作りました。",
     tag: "未来予測 × AI再現",
   },
@@ -107,7 +107,8 @@ function thumbImg(id, alt) {
     b.setAttribute("role", "tab");
     const t = el("div", "sel-thumb");
     t.append(thumbImg(w.id, ""));
-    if (w.badges.some((x) => x.award)) t.append(el("span", "sel-award", "受賞作"));
+    const mark = w.badges.find((x) => x.award);
+    if (mark) t.append(el("span", "sel-award", mark.mark));
     const txt = el("div", "sel-text");
     txt.append(el("span", "sel-no", String(i + 1).padStart(2, "0")), el("span", "sel-title", w.title), el("span", "sel-genre", w.genre));
     b.append(t, el("div", "sel-bar"), txt);
