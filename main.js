@@ -282,46 +282,64 @@ function thumbImg(id, alt) {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
       en.target.classList.add("is-in");
-      en.target.querySelectorAll("[data-count]").forEach(countUp);
       io.unobserve(en.target);
     });
   }, { rootMargin: "0px 0px -6% 0px" });
   items.forEach((x) => io.observe(x));
-
-  function countUp(b) {
-    const to = parseFloat(b.dataset.count);
-    const dec = (b.dataset.count.split(".")[1] || "").length;
-    const t0 = performance.now(), dur = 1400;
-    const tick = (t) => {
-      const p = Math.min(1, (t - t0) / dur);
-      const e = 1 - Math.pow(1 - p, 3);
-      b.textContent = (to * e).toFixed(dec);
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
 })();
 
-// ---- 画面の隅の撮影表示（スクロールした分だけ時間が進む） ----
+// ---- 画面の隅の場面表示（今どの場面か、ページのどこまで来たか） ----
 (function hud() {
-  const tc = document.querySelector("[data-hud-tc]");
-  const sc = document.querySelector("[data-hud-scene]");
+  const no = document.querySelector("[data-hud-no]");
+  const name = document.querySelector("[data-hud-name]");
+  const bar = document.querySelector("[data-hud-bar]");
   const scenes = [...document.querySelectorAll("[data-scene]")];
-  const TOTAL = 20 * 60 * 24; // ページの最後で 20分（24コマ/秒）
   const pad = (n) => String(n).padStart(2, "0");
-  let ticking = false;
+  let ticking = false, last = -1;
   const update = () => {
     ticking = false;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const f = Math.round((max > 0 ? scrollY / max : 0) * TOTAL);
-    tc.textContent = `${pad(Math.floor(f / 86400))}:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
     let cur = 0;
     scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) cur = i; });
-    sc.textContent = `SC.${pad(cur + 1)} ${scenes[cur].dataset.scene}`;
+    if (cur !== last) {
+      last = cur;
+      no.textContent = `SCENE ${pad(cur + 1)}`;
+      name.textContent = scenes[cur].dataset.scene;
+      name.classList.remove("flick"); void name.offsetWidth; name.classList.add("flick");
+    }
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update);
   update();
+})();
+
+// ---- 予告・PV：見えたら音なしで流し、押すと音ありで最初から ----
+(function pv() {
+  const box = document.querySelector("[data-pv]");
+  if (!box) return;
+  const v = box.querySelector("video");
+  const btn = box.querySelector("[data-pv-sound]");
+  let full = false;
+  const soundOn = () => {
+    if (full) return;
+    full = true;
+    box.classList.add("is-full");
+    delete box.dataset.finderText;
+    v.muted = false; v.loop = false; v.controls = true;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); soundOn(); });
+  box.addEventListener("click", soundOn);
+  if (reduceMotion || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (full) return;
+      if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); }
+      else v.pause();
+    });
+  }, { threshold: .35 }).observe(box);
 })();
 
 // ---- ファインダーのカーソルと、暗がりを照らす明かり（マウスのときだけ） ----
@@ -334,9 +352,10 @@ function thumbImg(id, alt) {
   let mx = innerWidth / 2, my = innerHeight / 2;
   let x = mx, y = my, w = 26, h = 26, tw = 26, th = 26, tx = mx, ty = my;
   let target = null;
-  const TARGETS = "[data-player], .sel, a, button";
+  const TARGETS = "[data-player], .sel, [data-pv], a, button";
   const labelOf = (t) => {
     if (t.matches("[data-player]")) return t.classList.contains("playing") ? "" : "PLAY";
+    if (t.matches("[data-pv]")) return t.classList.contains("is-full") ? "" : "SOUND ON";
     if (t.dataset.finderText) return t.dataset.finderText;
     if (t.matches(".sel")) return "SELECT";
     return "";
@@ -372,7 +391,7 @@ function thumbImg(id, alt) {
       const r = target.getBoundingClientRect();
       tx = r.left + r.width / 2; ty = r.top + r.height / 2;
       tw = r.width + 14; th = r.height + 14;
-      if (target.matches("[data-player]")) label.textContent = labelOf(target);
+      if (target.matches("[data-player], [data-pv]")) label.textContent = labelOf(target);
     } else {
       tx = mx; ty = my; tw = 26; th = 26;
     }
