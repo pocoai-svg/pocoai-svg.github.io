@@ -5,7 +5,7 @@ const WORKS = [
     title: "近未来怪談",
     en: "Near-Future Ghost Stories",
     genre: "SFホラーコメディ",
-    meta: ["SFホラーコメディ", "約20分", "2026年", "15.8万回再生"],
+    meta: ["SFホラーコメディ", "約20分", "2026年", "17.5万回再生"],
     text: "舞台は、AIやロボットが暮らしに溶け込んだ10〜20年後の日本。呪いのビデオ、呪いのメールと時代ごとに形を変えてきた「呪い」は、この未来でどんな姿になるのか。「AI暴走防止法」や未来の認証システムなど、本当にありそうな技術や制度を細かく作り込んだ、少し不気味で、どこか笑えるホラーコメディです。",
     badges: [],
     credit: "企画・脚本・監督・映像制作：ポコAI",
@@ -15,7 +15,7 @@ const WORKS = [
     title: "ラブ&イーツ",
     en: "LOVE & EATS",
     genre: "ブラックラブコメ",
-    meta: ["ブラックラブコメ", "約23分", "2026年", "4.9万回再生"],
+    meta: ["ブラックラブコメ", "約23分", "2026年", "5万回再生"],
     text: "人生を終わらせるために樹海へ来た青年・ユウタ。そこで出会ったのは、人間を「食べ物」として見る化け物だった。どうせ死ぬなら、死ぬ気でナンパでもしてみるか――。すべてを諦めたからこそ踏み出した一歩が、ユウタの日々を少しずつ変えていく。社会からはみ出した2人の、ブラック“ラブ”コメディです。",
     badges: [{ label: "GMO Design Award 2026 ビジュアル部門 入選（最終審査中）", award: true, mark: "入選作" }],
     credit: "企画・脚本・演出・編集・制作：ポコAI",
@@ -32,32 +32,11 @@ const WORKS = [
   },
 ];
 
-// AI再現シリーズ（再生回数の多い順）
-const SERIES = [
-  {
-    id: "dEIyjPU9bGA",
-    title: "300年後の日本をのぞく。",
-    views: "45.1万",
-    text: "江戸時代の人には、空を飛ぶ乗り物も、地球の裏側と話せる道具も想像できなかったはずです。それなら、300年後の日本が今と大きく違っていても不思議ではありません。今の技術や社会の動きから考えた「ありえる未来」を、映像・声・音楽まですべてAIで作りました。",
-    tag: "未来予測 × AI再現",
-  },
-  {
-    id: "tShmRTa_Bmk",
-    title: "本物の地獄をめぐる。",
-    views: "3.2万",
-    text: "日本仏教に伝わる八大地獄を、自分の足で歩いてめぐるような視点で再現しました。等活地獄から阿鼻地獄まで、罪が重いほど苦しみも重くなる地獄を、一つずつ順番にたどっていきます。",
-    tag: "日本仏教 × AI再現",
-  },
-  {
-    id: "FhryMMRdZvY",
-    title: "AIに最狂の動物園作ってもらった。",
-    views: null,
-    text: "AIが管理し、展示している――という設定の架空の動物園です。モスマン、ネッシー、イエティなど、言い伝えや目撃談に残る未確認生物たちを、ナレーションなしで静かに眺める映像にしました。",
-    tag: "UMA・未確認生物 × AI再現",
-  },
-];
-
 const thumb = (id, size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+// YouTube が作る本編の場面写真（1〜3枚目）
+const frames = (id, size) => [1, 2, 3].map((n) => thumb(id, `${size}${n}`));
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -106,7 +85,39 @@ function thumbImg(id, alt) {
     b.type = "button";
     b.setAttribute("role", "tab");
     const t = el("div", "sel-thumb");
-    t.append(thumbImg(w.id, ""));
+    const base = thumbImg(w.id, "");
+    t.append(base);
+    // カーソルを乗せると、本編の場面がパラパラと切り替わる
+    const flips = frames(w.id, "mq").map((src) => {
+      const im = el("img", "flip");
+      im.alt = ""; im.draggable = false; im.loading = "lazy"; im.src = src;
+      t.append(im);
+      return im;
+    });
+    let ft = null, fk = -1;
+    const flipStop = () => { clearInterval(ft); ft = null; fk = -1; flips.forEach((f) => f.classList.remove("on")); };
+    const flipStep = () => {
+      flips.forEach((f) => f.classList.remove("on"));
+      fk = (fk + 1) % (flips.length + 1);
+      if (fk < flips.length) flips[fk].classList.add("on");
+      t.classList.remove("blip"); void t.offsetWidth; t.classList.add("blip");
+    };
+    if (!reduceMotion) {
+      b.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || ft) return;
+        flipStep(); ft = setInterval(flipStep, 700);
+      });
+      b.addEventListener("pointerleave", flipStop);
+    }
+    // 少しだけ傾く
+    if (finePointer && !reduceMotion) {
+      b.addEventListener("pointermove", (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -8}deg`);
+        b.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 10}deg`);
+      });
+      b.addEventListener("pointerleave", () => { b.style.removeProperty("--rx"); b.style.removeProperty("--ry"); });
+    }
     const mark = w.badges.find((x) => x.award);
     if (mark) t.append(el("span", "sel-award", mark.mark));
     const txt = el("div", "sel-text");
@@ -117,15 +128,47 @@ function thumbImg(id, alt) {
     return b;
   });
 
+  // 大きい画面：再生前は、表紙と本編の場面写真を順に映す
+  let reelTimer = null, reelIndex = 0, reelImgs = [], reelLabel = null, reelDots = [];
+  function showReel(k) {
+    reelIndex = k;
+    reelImgs.forEach((im, j) => im.classList.toggle("on", j === k));
+    reelDots.forEach((d, j) => d.classList.toggle("on", j === k));
+    if (reelLabel) reelLabel.textContent = k === 0 ? "TITLE" : `SCENE ${String(k).padStart(2, "0")}`;
+  }
+  function stepReel() {
+    if (playing || document.hidden) return;
+    player.classList.remove("blip"); void player.offsetWidth; player.classList.add("blip");
+    showReel((reelIndex + 1) % reelImgs.length);
+  }
+  function startReel() {
+    clearInterval(reelTimer);
+    if (!reduceMotion) reelTimer = setInterval(stepReel, 3400);
+  }
+
   function renderPlayer() {
     const w = WORKS[index];
     player.innerHTML = "";
     player.classList.remove("playing");
     playing = false;
-    player.append(thumbImg(w.id, w.title));
+    const first = thumbImg(w.id, w.title);
+    first.classList.add("reel-img");
+    reelImgs = [first, ...frames(w.id, "maxres").map((src) => {
+      const im = el("img", "reel-img");
+      im.alt = ""; im.draggable = false; im.src = src;
+      return im;
+    })];
+    player.append(...reelImgs);
     ["tl", "tr", "bl", "br"].forEach((c) => player.append(el("span", `corner ${c}`)));
-    player.append(el("span", "play-btn", "本編を再生"));
+    const bar = el("div", "reel-bar");
+    reelLabel = el("span", "reel-label");
+    const dots = el("span", "reel-dots");
+    reelDots = reelImgs.map(() => { const d = el("i"); dots.append(d); return d; });
+    bar.append(reelLabel, dots);
+    player.append(bar, el("span", "play-btn", "本編を再生"));
     player.setAttribute("aria-label", `${w.title}を再生`);
+    showReel(0);
+    startReel();
   }
 
   function renderInfo() {
@@ -160,6 +203,7 @@ function thumbImg(id, alt) {
   function play() {
     if (playing) return;
     const w = WORKS[index];
+    clearInterval(reelTimer);
     player.innerHTML = "";
     player.classList.add("playing");
     player.append(embed(w.id, w.title));
@@ -199,32 +243,144 @@ function thumbImg(id, alt) {
   select(0);
 })();
 
-// ---- AI再現シリーズ ----
-(function series() {
-  const box = document.querySelector("[data-series]");
-  SERIES.forEach((s) => {
-    const item = el("article", "s-item");
-    const v = el("div", "video");
-    v.tabIndex = 0;
-    v.setAttribute("role", "button");
-    v.setAttribute("aria-label", `${s.title}を再生`);
-    v.append(thumbImg(s.id, s.title), el("span", "mini-play"));
-    const start = () => {
-      if (v.querySelector("iframe")) return;
-      v.innerHTML = "";
-      v.append(embed(s.id, s.title));
-    };
-    v.addEventListener("click", start);
-    v.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(); }
+// ---- 起動の演出（1回の訪問で最初の1度だけ） ----
+(function boot() {
+  const box = document.querySelector("[data-boot]");
+  if (!box) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem("booted") === "1"; sessionStorage.setItem("booted", "1"); } catch (e) {}
+  if (seen || reduceMotion) { box.remove(); return; }
+  document.documentElement.classList.add("is-booting");
+  const end = () => {
+    document.documentElement.classList.remove("is-booting");
+    box.classList.add("done");
+    setTimeout(() => box.remove(), 700);
+  };
+  box.addEventListener("click", end, { once: true });
+  setTimeout(end, 1900);
+})();
+
+// ---- スクロールで現れる ----
+(function reveal() {
+  const items = document.querySelectorAll("[data-reveal]");
+  // 見出しの1文字ずつの登場
+  document.querySelectorAll('[data-reveal="type"] span').forEach((line, li) => {
+    const chars = [...line.textContent];
+    line.textContent = "";
+    chars.forEach((c, ci) => {
+      const ch = el("span", "ch", c);
+      ch.style.setProperty("--d", `${li * .35 + ci * .06}s`);
+      line.append(ch);
     });
-    item.append(v);
-    if (s.views) {
-      const views = el("p", "s-views", s.views);
-      views.append(el("small", null, "回再生"));
-      item.append(views);
-    }
-    item.append(el("h3", "s-title", s.title), el("p", "s-text", s.text), el("span", "s-tag", s.tag));
-    box.append(item);
   });
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    items.forEach((x) => x.classList.add("is-in"));
+    return;
+  }
+  document.documentElement.classList.add("can-reveal");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("is-in");
+      en.target.querySelectorAll("[data-count]").forEach(countUp);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: "0px 0px -6% 0px" });
+  items.forEach((x) => io.observe(x));
+
+  function countUp(b) {
+    const to = parseFloat(b.dataset.count);
+    const dec = (b.dataset.count.split(".")[1] || "").length;
+    const t0 = performance.now(), dur = 1400;
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      b.textContent = (to * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+})();
+
+// ---- 画面の隅の撮影表示（スクロールした分だけ時間が進む） ----
+(function hud() {
+  const tc = document.querySelector("[data-hud-tc]");
+  const sc = document.querySelector("[data-hud-scene]");
+  const scenes = [...document.querySelectorAll("[data-scene]")];
+  const TOTAL = 20 * 60 * 24; // ページの最後で 20分（24コマ/秒）
+  const pad = (n) => String(n).padStart(2, "0");
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const f = Math.round((max > 0 ? scrollY / max : 0) * TOTAL);
+    tc.textContent = `${pad(Math.floor(f / 86400))}:${pad(Math.floor(f / 1440) % 60)}:${pad(Math.floor(f / 24) % 60)}:${pad(f % 24)}`;
+    let cur = 0;
+    scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) cur = i; });
+    sc.textContent = `SC.${pad(cur + 1)} ${scenes[cur].dataset.scene}`;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
+
+// ---- ファインダーのカーソルと、暗がりを照らす明かり（マウスのときだけ） ----
+(function finder() {
+  const box = document.querySelector("[data-finder]");
+  const label = document.querySelector("[data-finder-label]");
+  const torch = document.querySelector("[data-torch]");
+  if (!finePointer) { box.remove(); torch.remove(); return; }
+  document.documentElement.classList.add("has-finder");
+  let mx = innerWidth / 2, my = innerHeight / 2;
+  let x = mx, y = my, w = 26, h = 26, tw = 26, th = 26, tx = mx, ty = my;
+  let target = null;
+  const TARGETS = "[data-player], .sel, a, button";
+  const labelOf = (t) => {
+    if (t.matches("[data-player]")) return t.classList.contains("playing") ? "" : "PLAY";
+    if (t.dataset.finderText) return t.dataset.finderText;
+    if (t.matches(".sel")) return "SELECT";
+    return "";
+  };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    mx = e.clientX; my = e.clientY;
+    box.classList.add("on");
+    torch.style.setProperty("--x", `${mx}px`);
+    torch.style.setProperty("--y", `${my}px`);
+    const t = e.target.closest && e.target.closest(TARGETS);
+    if (t !== target) {
+      target = t;
+      box.classList.toggle("lock", !!t);
+      label.textContent = t ? labelOf(t) : "";
+    }
+  }, { passive: true });
+  // スクロールで下の物が変わったら、枠も合わせ直す
+  addEventListener("scroll", () => {
+    const u = document.elementFromPoint(mx, my);
+    const t = u && u.closest(TARGETS);
+    if (t !== target) {
+      target = t;
+      box.classList.toggle("lock", !!t);
+      label.textContent = t ? labelOf(t) : "";
+    }
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => box.classList.remove("on"));
+  addEventListener("pointerdown", () => box.classList.add("press"));
+  addEventListener("pointerup", () => box.classList.remove("press"));
+  const loop = () => {
+    if (target && target.isConnected) {
+      const r = target.getBoundingClientRect();
+      tx = r.left + r.width / 2; ty = r.top + r.height / 2;
+      tw = r.width + 14; th = r.height + 14;
+      if (target.matches("[data-player]")) label.textContent = labelOf(target);
+    } else {
+      tx = mx; ty = my; tw = 26; th = 26;
+    }
+    const k = reduceMotion ? 1 : .22;
+    x += (tx - x) * k; y += (ty - y) * k; w += (tw - w) * k; h += (th - h) * k;
+    box.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px)`;
+    box.style.width = `${w}px`; box.style.height = `${h}px`;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 })();
