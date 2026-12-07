@@ -143,10 +143,50 @@ img { display: block; }
   -webkit-user-select: none;
 }
 .player img {
+  position: absolute;
+  inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   pointer-events: none;
-  animation: reveal .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+.player .reel-img { opacity: 0; transition: opacity .5s ease; }
+.player .reel-img.on { opacity: 1; animation: reveal 3.6s cubic-bezier(.2, .8, .2, 1) both; }
+.reel-bar {
+  position: absolute;
+  left: 40px; right: 40px; bottom: 18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+  font-family: var(--en);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: .14em;
+  color: rgba(255, 255, 255, .8);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+.reel-dots { display: flex; gap: 6px; margin-left: auto; }
+.reel-dots i { width: 18px; height: 2px; background: rgba(255, 255, 255, .3); transition: background .4s; }
+.reel-dots i.on { background: #fff; }
+/* 場面が変わる瞬間の、映像が乱れるようなゆらぎ */
+.player.blip::before, .sel-thumb.blip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(199, 182, 255, .18), rgba(127, 224, 216, .18));
+  mix-blend-mode: screen;
+  animation: blip .32s steps(4) both;
+}
+@keyframes blip {
+  0% { opacity: 1; transform: translateX(-6px); clip-path: inset(10% 0 60% 0); }
+  33% { opacity: 1; transform: translateX(5px); clip-path: inset(55% 0 20% 0); }
+  66% { opacity: .8; transform: translateX(-3px); clip-path: inset(30% 0 40% 0); }
+  100% { opacity: 0; transform: none; clip-path: inset(0); }
 }
 @keyframes reveal {
   from { opacity: 0; transform: scale(1.04); }
@@ -296,6 +336,19 @@ img { display: block; }
   overflow: hidden;
   background: var(--bg-3);
 }
+.selector { perspective: 900px; }
+.sel {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.sel-thumb .flip {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: none;
+  transition: none;
+}
+.sel-thumb .flip.on { opacity: 1; }
 .sel-thumb img {
   width: 100%; height: 100%;
   object-fit: cover;
@@ -321,10 +374,10 @@ img { display: block; }
   transition: transform .6s cubic-bezier(.2, .8, .2, 1);
 }
 .sel[aria-selected="true"] .sel-bar::after { transform: scaleX(1); }
-.sel-text { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; }
+.sel-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: 8px; }
 .sel-no { font-family: var(--en); font-style: italic; font-size: 15px; color: var(--text-dim); }
 .sel[aria-selected="true"] .sel-no { color: var(--accent); }
-.sel-title { font-family: var(--serif); font-weight: 700; font-size: 16px; letter-spacing: .06em; }
+.sel-title { font-family: var(--serif); font-weight: 700; font-size: 16px; letter-spacing: .06em; white-space: nowrap; }
 .sel-genre { margin-left: auto; font-size: 12px; color: var(--text-dim); white-space: nowrap; }
 .sel-award {
   position: absolute;
@@ -442,29 +495,8 @@ img { display: block; }
 .award-work { margin: 4px 0 0; font-size: 14px; color: var(--accent); }
 .award-text { margin: 12px 0 0; font-size: 15px; color: var(--text-sub); }
 
-/* AI再現シリーズ */
-.series {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 36px);
-}
-.s-item { min-width: 0; }
-.video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--bg-3);
-  cursor: pointer;
-}
-.video img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .5s;
-  filter: brightness(.8);
-}
-.video:hover img { transform: scale(1.05); filter: brightness(1); }
-.video iframe { width: 100%; height: 100%; border: 0; display: block; }
-.video .mini-play, .pv-card .mini-play {
+/* 予告・PV */
+.pv-card .mini-play {
   position: absolute;
   right: 12px; bottom: 12px;
   width: 44px; height: 44px;
@@ -475,23 +507,13 @@ img { display: block; }
   place-items: center;
   pointer-events: none;
 }
-.video .mini-play::before, .pv-card .mini-play::before {
+.pv-card .mini-play::before {
   content: "";
   margin-left: 3px;
   border-left: 11px solid #fff;
   border-top: 7px solid transparent;
   border-bottom: 7px solid transparent;
 }
-.s-views {
-  margin: 16px 0 0;
-  font-family: var(--en);
-  font-size: 30px;
-  line-height: 1;
-}
-.s-views small { font-family: var(--sans); font-size: 12px; color: var(--text-sub); margin-left: 4px; }
-.s-title { margin: 10px 0 0; font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; }
-.s-text { margin: 8px 0 0; font-size: 14px; color: var(--text-sub); line-height: 1.95; }
-.s-tag { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--accent-2); }
 
 .pv {
   display: grid;
@@ -605,7 +627,7 @@ img { display: block; }
   border-top: 1px solid var(--line);
 }
 
-a:focus-visible, button:focus-visible, .player:focus-visible, .video:focus-visible {
+a:focus-visible, button:focus-visible, .player:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -613,7 +635,6 @@ a:focus-visible, button:focus-visible, .player:focus-visible, .video:focus-visib
 /* ===== 画面の幅ごと ===== */
 @media (max-width: 1000px) {
   .pickup-main { grid-template-columns: 1fr; }
-  .series { grid-template-columns: 1fr 1fr; }
   .pv, .about { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
@@ -627,7 +648,7 @@ a:focus-visible, button:focus-visible, .player:focus-visible, .video:focus-visib
   .swipe-hint { display: block; }
   .selector { gap: 8px; }
   .sel-text { flex-direction: column; gap: 0; }
-  .sel-title { font-size: 13px; line-height: 1.4; }
+  .sel-title { font-size: 13px; line-height: 1.4; white-space: normal; }
   .sel-genre { margin-left: 0; font-size: 10px; white-space: normal; }
   .sel-no { font-size: 13px; }
   .sel-award { font-size: 9px; padding: 1px 5px; top: 4px; left: 4px; }
@@ -635,12 +656,209 @@ a:focus-visible, button:focus-visible, .player:focus-visible, .video:focus-visib
   .stats { grid-template-columns: 1fr 1fr; }
   .stat:nth-child(3) { padding-left: 0; border-left: 0; }
   .award { grid-template-columns: 1fr; gap: 8px; }
-  .series { grid-template-columns: 1fr; }
+}
+
+/* ===== 仕掛け ===== */
+
+/* 起動の演出：ブラウン管が点くように */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #000;
+  cursor: pointer;
+  transition: opacity .6s ease, visibility .6s;
+}
+.boot.done { opacity: 0; visibility: hidden; }
+.boot-line {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 24px 4px rgba(199, 182, 255, .7);
+  transform: scaleX(0);
+  animation: bootLine 1s cubic-bezier(.7, 0, .2, 1) forwards;
+}
+@keyframes bootLine {
+  0% { transform: scaleX(0); opacity: 1; }
+  45% { transform: scaleX(1) scaleY(1); opacity: 1; }
+  70% { transform: scaleX(1) scaleY(60); opacity: .15; }
+  100% { transform: scaleX(1) scaleY(200); opacity: 0; }
+}
+.boot-logo {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(34px, 6vw, 64px);
+  letter-spacing: .14em;
+  opacity: 0;
+  animation: flicker .9s .6s steps(1) forwards;
+}
+.boot-logo span { color: var(--accent); }
+.boot-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  letter-spacing: .3em;
+  opacity: 0;
+  animation: flicker .7s .9s steps(1) forwards;
+}
+@keyframes flicker {
+  0% { opacity: 0; } 15% { opacity: 1; } 25% { opacity: .2; } 40% { opacity: 1; }
+  55% { opacity: .5; } 65%, 100% { opacity: 1; }
+}
+html.is-booting { overflow: hidden; }
+
+/* 暗がりを照らす明かり */
+.torch {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(circle 280px at var(--x, -999px) var(--y, -999px), rgba(199, 182, 255, .07), transparent 70%);
+}
+
+/* ファインダーのカーソル */
+html.has-finder, html.has-finder * { cursor: none !important; }
+html.has-finder iframe { cursor: auto !important; }
+.finder {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 90;
+  width: 26px; height: 26px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.finder.on { opacity: 1; }
+.finder::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 4px; height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  transition: opacity .3s;
+}
+.finder.lock::after { opacity: 0; }
+.finder i {
+  position: absolute;
+  width: 8px; height: 8px;
+  border: 0 solid #fff;
+  transition: width .3s, height .3s, border-color .3s;
+}
+.finder .tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.finder .tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.finder .bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+.finder .br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+.finder.lock i { width: 16px; height: 16px; border-color: var(--accent); }
+.finder.press i { border-color: var(--red); }
+.finder-label {
+  position: absolute;
+  left: 0; top: -22px;
+  font-family: var(--en);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: .16em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.finder-label:not(:empty)::before { content: "● "; color: var(--red); font-style: normal; font-size: 9px; vertical-align: 2px; }
+
+/* 画面の隅の撮影表示 */
+.hud {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 18px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  background: rgba(7, 7, 10, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--text-sub);
+  pointer-events: none;
+}
+.hud-rec { color: var(--red); }
+.hud-rec::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  vertical-align: 0;
+  animation: rec 1.6s steps(1) infinite;
+}
+@keyframes rec { 50% { opacity: 0; } }
+.hud-tc { color: var(--text); }
+
+/* スクロールで現れる：フィルムの窓が開くように */
+.can-reveal [data-reveal] {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition: clip-path .85s cubic-bezier(.7, 0, .2, 1), transform .85s cubic-bezier(.2, .8, .2, 1), filter .85s;
+}
+.can-reveal [data-reveal].is-in { clip-path: inset(-20% -20% -20% -20%); transform: none; filter: none; }
+.can-reveal .stat[data-reveal]:nth-child(2) { transition-delay: .1s; }
+.can-reveal .stat[data-reveal]:nth-child(3) { transition-delay: .2s; }
+.can-reveal .stat[data-reveal]:nth-child(4) { transition-delay: .3s; }
+
+/* 見出し：1文字ずつ灯る */
+.can-reveal [data-reveal="type"] { clip-path: none; transform: none; filter: none; }
+[data-reveal="type"] .ch { display: inline-block; }
+.can-reveal [data-reveal="type"] .ch { opacity: 0; }
+.can-reveal [data-reveal="type"].is-in .ch { animation: flicker .6s var(--d) steps(1) forwards; }
+
+/* 大きな英字の見出し：映像が乱れるように現れる */
+.can-reveal [data-reveal="glitch"] { clip-path: none; transform: none; filter: none; }
+.can-reveal [data-reveal="glitch"].is-in .en,
+.can-reveal .contact-en.is-in { animation: glitch .9s steps(1) both; }
+@keyframes glitch {
+  0% { opacity: 0; }
+  10% { opacity: 1; transform: translateX(-4px); text-shadow: 3px 0 var(--red), -3px 0 var(--accent-2); clip-path: inset(0 0 55% 0); }
+  20% { transform: translateX(3px); clip-path: inset(40% 0 0 0); }
+  30% { opacity: .3; transform: none; clip-path: none; }
+  40% { opacity: 1; text-shadow: -2px 0 var(--red), 2px 0 var(--accent-2); }
+  60% { text-shadow: none; }
+  100% { opacity: 1; text-shadow: none; transform: none; clip-path: none; }
+}
+.section-title .en:hover { animation: glitch .6s steps(1); }
+
+/* 受賞：光が横切る */
+.award { position: relative; overflow: hidden; }
+.award::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(199, 182, 255, .08), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.award:hover::after { animation: sweep 1.1s cubic-bezier(.2, .8, .2, 1); }
+@keyframes sweep { to { left: 130%; } }
+.award.is-in::after { animation: sweep 1.4s .4s cubic-bezier(.2, .8, .2, 1); }
+
+@media (max-width: 720px) {
+  .hud { bottom: 10px; gap: 10px; padding: 4px 10px; font-size: 10px; }
+  .hud-scene { display: none; }
+  .reel-bar { left: 16px; right: 16px; bottom: 12px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
-
-.video + .s-title { margin-top: 18px; }
