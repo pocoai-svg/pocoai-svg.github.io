@@ -23,9 +23,9 @@
     <span class="finder-label" data-finder-label></span>
   </div>
   <div class="hud" data-hud aria-hidden="true">
-    <span class="hud-rec">REC</span>
-    <span class="hud-scene" data-hud-scene>SC.01</span>
-    <span class="hud-tc" data-hud-tc>00:00:00:00</span>
+    <span class="hud-no" data-hud-no>SCENE 01</span>
+    <span class="hud-name" data-hud-name>Featured</span>
+    <span class="hud-bar"><i data-hud-bar></i></span>
   </div>
 
   <header class="site-header">
@@ -68,15 +68,6 @@
       </p>
     </section>
 
-    <!-- 数字 -->
-    <section class="stats" aria-label="実績の数字" data-scene="Records">
-      <div class="stat" data-reveal><p class="stat-num"><b data-count="3">3</b></p><p class="stat-label">コンテスト受賞・入選</p></div>
-      <div class="stat" data-reveal><p class="stat-num"><b data-count="76">76</b><small>万回+</small></p><p class="stat-label">YouTube 総再生回数</p></div>
-      <div class="stat" data-reveal><p class="stat-num"><b data-count="17.5">17.5</b><small>万回</small></p><p class="stat-label">アニメ作品の最高再生回数</p></div>
-      <div class="stat" data-reveal><p class="stat-num"><b data-count="3">3</b><small>本</small></p><p class="stat-label">15〜23分のオリジナルアニメ</p></div>
-      <p class="stats-note">数字は 2026年12月7日時点</p>
-    </section>
-
     <!-- 受賞 -->
     <section class="section" id="awards" data-scene="Awards">
       <h2 class="section-title" data-reveal="glitch"><span class="en">Awards</span>受賞歴</h2>
@@ -115,13 +106,12 @@
         <div class="pv-text">
           <p class="tag">PV</p>
           <h3>ラブ&amp;イーツ 予告編</h3>
-          <p>本編のアニメを、作品の魅力が短い時間で伝わるPV（予告編）に仕立てることもしています。『ラブ&amp;イーツ』では、物語の入り口と作品の空気が伝わるように、約45秒のPVにまとめました。</p>
+          <p>本編のアニメを、作品の魅力が短い時間で伝わるPV（予告編）に仕立てることもしています。『ラブ&amp;イーツ』では、物語の入り口と作品の空気が伝わるように、約40秒のPVにまとめました。</p>
         </div>
-        <a class="pv-card" data-finder-text="X で再生" href="https://x.com/AIMETAVISUALS/status/2097264455126327479" target="_blank" rel="noopener" aria-label="ラブ&amp;イーツのPVを X で再生する">
-          <img src="https://pbs.twimg.com/amplify_video_thumb/2097264396104056833/img/yp47ROrIt-_0XJcx.jpg" alt="ラブ&amp;イーツ PV">
-          <span class="mini-play"></span>
-          <span class="pv-card-label">X で再生 ↗</span>
-        </a>
+        <div class="pv-card" data-pv data-finder-text="SOUND ON">
+          <video src="media/pv-love-eats.mp4" poster="media/pv-love-eats.jpg" muted loop playsinline preload="none" aria-label="ラブ&amp;イーツ PV"></video>
+          <button class="pv-sound" type="button" data-pv-sound>音を出して最初から見る</button>
+        </div>
       </div>
     </section>
 
