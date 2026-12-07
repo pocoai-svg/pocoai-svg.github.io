@@ -12,6 +12,21 @@
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
+  <div class="boot" data-boot aria-hidden="true">
+    <div class="boot-line"></div>
+    <p class="boot-logo">ポコ<span>AI</span></p>
+    <p class="boot-sub en">receiving signal</p>
+  </div>
+  <div class="torch" data-torch aria-hidden="true"></div>
+  <div class="finder" data-finder aria-hidden="true">
+    <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+    <span class="finder-label" data-finder-label></span>
+  </div>
+  <div class="hud" data-hud aria-hidden="true">
+    <span class="hud-rec">REC</span>
+    <span class="hud-scene" data-hud-scene>SC.01</span>
+    <span class="hud-tc" data-hud-tc>00:00:00:00</span>
+  </div>
 
   <header class="site-header">
     <a class="logo" href="#top">ポコ<span>AI</span></a>
@@ -25,7 +40,7 @@
 
   <main id="top">
     <!-- いちばん上：メインの3本 -->
-    <section class="pickup" aria-label="メイン作品">
+    <section class="pickup" aria-label="メイン作品" data-scene="Featured">
       <div class="ambient" data-ambient aria-hidden="true"></div>
       <div class="pickup-inner">
         <p class="pickup-label"><span class="en">Featured Anime</span>オリジナルアニメ作品</p>
@@ -42,10 +57,10 @@
     </section>
 
     <!-- 自己紹介のひとこと -->
-    <section class="statement">
-      <p class="statement-en">Story, Sound &amp; Characters.</p>
-      <h1 class="statement-title"><span>記憶に残る、</span><span>アニメを。</span></h1>
-      <p class="statement-body">
+    <section class="statement" data-scene="Statement">
+      <p class="statement-en" data-reveal>Story, Sound &amp; Characters.</p>
+      <h1 class="statement-title" data-reveal="type"><span>記憶に残る、</span><span>アニメを。</span></h1>
+      <p class="statement-body" data-reveal>
         ポコAIは、企画・脚本・演出から映像づくり、音、編集までを手がけるアニメの作り手です。
         見る人が迷わずに物語を追えるように、映像の流れと物語の組み立てを大切にしています。
         SFホラーコメディ、ブラックなラブコメ、三つ巴の頭脳戦。ジャンルは違っても、
@@ -54,19 +69,19 @@
     </section>
 
     <!-- 数字 -->
-    <section class="stats" aria-label="実績の数字">
-      <div class="stat"><p class="stat-num">3</p><p class="stat-label">コンテスト受賞・入選</p></div>
-      <div class="stat"><p class="stat-num">76<small>万回+</small></p><p class="stat-label">YouTube 総再生回数</p></div>
-      <div class="stat"><p class="stat-num">45.1<small>万回</small></p><p class="stat-label">最も見られた動画</p></div>
-      <div class="stat"><p class="stat-num">3<small>本</small></p><p class="stat-label">15〜23分のオリジナルアニメ</p></div>
-      <p class="stats-note">数字は 2026年12月3日時点</p>
+    <section class="stats" aria-label="実績の数字" data-scene="Records">
+      <div class="stat" data-reveal><p class="stat-num"><b data-count="3">3</b></p><p class="stat-label">コンテスト受賞・入選</p></div>
+      <div class="stat" data-reveal><p class="stat-num"><b data-count="76">76</b><small>万回+</small></p><p class="stat-label">YouTube 総再生回数</p></div>
+      <div class="stat" data-reveal><p class="stat-num"><b data-count="17.5">17.5</b><small>万回</small></p><p class="stat-label">アニメ作品の最高再生回数</p></div>
+      <div class="stat" data-reveal><p class="stat-num"><b data-count="3">3</b><small>本</small></p><p class="stat-label">15〜23分のオリジナルアニメ</p></div>
+      <p class="stats-note">数字は 2026年12月7日時点</p>
     </section>
 
     <!-- 受賞 -->
-    <section class="section" id="awards">
-      <h2 class="section-title"><span class="en">Awards</span>受賞歴</h2>
+    <section class="section" id="awards" data-scene="Awards">
+      <h2 class="section-title" data-reveal="glitch"><span class="en">Awards</span>受賞歴</h2>
       <ol class="awards">
-        <li class="award">
+        <li class="award" data-reveal>
           <p class="award-prize">入選</p>
           <div class="award-body">
             <p class="award-contest">GMO Design Award 2026　ビジュアル部門</p>
@@ -74,7 +89,7 @@
             <p class="award-text">ビジュアル部門で入選しました。現在、最終審査が行われています。</p>
           </div>
         </li>
-        <li class="award">
+        <li class="award" data-reveal>
           <p class="award-prize">Best Story賞</p>
           <div class="award-body">
             <p class="award-contest">COLOTEK（コロテック）AIアニメコンテスト</p>
@@ -82,7 +97,7 @@
             <p class="award-text">世界征服をたくらむ青年と、地球侵略をねらう宇宙人、そして人類。三つの勢力がさぐり合う頭脳戦の物語で、Best Story賞を受賞しました。</p>
           </div>
         </li>
-        <li class="award">
+        <li class="award" data-reveal>
           <p class="award-prize">審査員賞</p>
           <div class="award-body">
             <p class="award-contest">くりえみAIフィルムコンテスト</p>
@@ -93,23 +108,16 @@
       </ol>
     </section>
 
-    <!-- その他の作品 -->
-    <section class="section" id="works">
-      <h2 class="section-title"><span class="en">AI Visual Series</span>AI再現シリーズ</h2>
-      <p class="section-lead">
-        「もしも」をAIで映像にするシリーズです。300年後の日本、仏教の地獄、未確認生物の動物園。
-        AIだからこそ作れる、架空の世界の映像です。
-      </p>
-      <div class="series" data-series></div>
-
-      <h2 class="section-title sub"><span class="en">Promotion</span>予告・PV</h2>
-      <div class="pv">
+    <!-- 予告・PV -->
+    <section class="section" id="works" data-scene="Promotion">
+      <h2 class="section-title" data-reveal="glitch"><span class="en">Promotion</span>予告・PV</h2>
+      <div class="pv" data-reveal>
         <div class="pv-text">
           <p class="tag">PV</p>
           <h3>ラブ&amp;イーツ 予告編</h3>
           <p>本編のアニメを、作品の魅力が短い時間で伝わるPV（予告編）に仕立てることもしています。『ラブ&amp;イーツ』では、物語の入り口と作品の空気が伝わるように、約45秒のPVにまとめました。</p>
         </div>
-        <a class="pv-card" href="https://x.com/AIMETAVISUALS/status/2097264455126327479" target="_blank" rel="noopener" aria-label="ラブ&amp;イーツのPVを X で再生する">
+        <a class="pv-card" data-finder-text="X で再生" href="https://x.com/AIMETAVISUALS/status/2097264455126327479" target="_blank" rel="noopener" aria-label="ラブ&amp;イーツのPVを X で再生する">
           <img src="https://pbs.twimg.com/amplify_video_thumb/2097264396104056833/img/yp47ROrIt-_0XJcx.jpg" alt="ラブ&amp;イーツ PV">
           <span class="mini-play"></span>
           <span class="pv-card-label">X で再生 ↗</span>
@@ -118,9 +126,9 @@
     </section>
 
     <!-- プロフィール -->
-    <section class="section" id="about">
-      <h2 class="section-title"><span class="en">About</span>プロフィール</h2>
-      <div class="about">
+    <section class="section" id="about" data-scene="Profile">
+      <h2 class="section-title" data-reveal="glitch"><span class="en">About</span>プロフィール</h2>
+      <div class="about" data-reveal>
         <div class="about-main">
           <p class="about-name">ポコAI</p>
           <p class="about-role">AIアニメ制作</p>
@@ -153,10 +161,10 @@
       </div>
     </section>
 
-    <section class="contact" id="contact">
-      <p class="contact-en">Contact</p>
+    <section class="contact" id="contact" data-scene="Contact">
+      <p class="contact-en" data-reveal="glitch" data-text="Contact">Contact</p>
       <p class="contact-lead">お仕事のご相談・ご感想は、X または YouTube からご連絡ください。</p>
-      <div class="contact-links">
+      <div class="contact-links" data-reveal>
         <a href="https://x.com/AIMETAVISUALS" target="_blank" rel="noopener"><span class="en">X</span>@AIMETAVISUALS</a>
         <a href="https://www.youtube.com/@AI-META-VISUALS" target="_blank" rel="noopener"><span class="en">YouTube</span>@AI-META-VISUALS</a>
       </div>
