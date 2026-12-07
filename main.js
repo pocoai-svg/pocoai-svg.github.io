@@ -19,6 +19,8 @@ const WORKS = [
     text: "人生を終わらせるために樹海へ来た青年・ユウタ。そこで出会ったのは、人間を「食べ物」として見る化け物だった。どうせ死ぬなら、死ぬ気でナンパでもしてみるか――。すべてを諦めたからこそ踏み出した一歩が、ユウタの日々を少しずつ変えていく。社会からはみ出した2人の、ブラック“ラブ”コメディです。",
     badges: [{ label: "GMO Design Award 2026 ビジュアル部門 入選（最終審査中）", award: true, mark: "入選作" }],
     credit: "企画・脚本・演出・編集・制作：ポコAI",
+    // 場面写真は本人が選んだカットを使う
+    scenes: [1, 2, 3, 4].map((n) => `media/love-eats-${n}.jpg`),
   },
   {
     id: "572PV2E6ZXA",
@@ -35,6 +37,8 @@ const WORKS = [
 const thumb = (id, size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 // YouTube が作る本編の場面写真（1〜3枚目）
 const frames = (id, size) => [1, 2, 3].map((n) => thumb(id, `${size}${n}`));
+// 作品ごとの場面写真（指定があればそれを、なければ YouTube の場面写真を使う）
+const scenesOf = (w, size) => w.scenes || frames(w.id, size);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -88,7 +92,7 @@ function thumbImg(id, alt) {
     const base = thumbImg(w.id, "");
     t.append(base);
     // カーソルを乗せると、本編の場面がパラパラと切り替わる
-    const flips = frames(w.id, "mq").map((src) => {
+    const flips = scenesOf(w, "mq").map((src) => {
       const im = el("img", "flip");
       im.alt = ""; im.draggable = false; im.loading = "lazy"; im.src = src;
       t.append(im);
@@ -153,7 +157,7 @@ function thumbImg(id, alt) {
     playing = false;
     const first = thumbImg(w.id, w.title);
     first.classList.add("reel-img");
-    reelImgs = [first, ...frames(w.id, "maxres").map((src) => {
+    reelImgs = [first, ...scenesOf(w, "maxres").map((src) => {
       const im = el("img", "reel-img");
       im.alt = ""; im.draggable = false; im.src = src;
       return im;
