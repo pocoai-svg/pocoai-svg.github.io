@@ -20,7 +20,7 @@
 }
 
 * { box-sizing: border-box; }
-html { overflow-x: clip; scroll-behavior: smooth; transition: --accent 1.2s ease, --accent-2 1.2s ease; }
+html { scroll-behavior: smooth; transition: --accent 1.2s ease, --accent-2 1.2s ease; }
 
 body {
   margin: 0;
@@ -31,6 +31,7 @@ body {
   line-height: 1.9;
   letter-spacing: 0.03em;
   overflow-x: hidden;
+  overflow-x: clip; /* hidden のままだと、フィルムの場面が画面に留まらなくなることがある */
   -webkit-font-smoothing: antialiased;
 }
 
