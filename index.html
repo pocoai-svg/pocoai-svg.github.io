@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261225">
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -17,6 +17,7 @@
     <p class="boot-logo">ポコ<span>AI</span></p>
     <p class="boot-sub en">receiving signal</p>
   </div>
+  <canvas class="fx" data-fx aria-hidden="true"></canvas>
   <div class="torch" data-torch aria-hidden="true"></div>
   <div class="finder" data-finder aria-hidden="true">
     <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
@@ -39,28 +40,29 @@
   </header>
 
   <main id="top">
-    <!-- いちばん上：メインの3本 -->
-    <section class="pickup" aria-label="メイン作品" data-scene="Featured">
-      <div class="ambient" data-ambient aria-hidden="true"></div>
-      <div class="pickup-inner">
-        <p class="pickup-label"><span class="en">Featured Anime</span>オリジナルアニメ作品</p>
-
-        <div class="pickup-main">
-          <div class="player-wrap">
-            <div class="player" data-player></div>
-            <p class="swipe-hint">左右にスワイプでも切り替えられます</p>
-            <div class="selector" data-selector role="tablist" aria-label="作品を選ぶ"></div>
-          </div>
-          <div class="info" data-info aria-live="polite"></div>
-        </div>
+    <!-- いちばん上：映像が流れる大きな画面と、4本の切り替え -->
+    <section class="stage" aria-label="メイン作品" data-scene="Featured" data-stage>
+      <canvas class="glow" data-glow width="32" height="18" aria-hidden="true"></canvas>
+      <div class="screen" data-player></div>
+      <div class="lead" data-lead aria-live="polite"></div>
+      <div class="controls" data-controls hidden>
+        <button type="button" class="ctl" data-toggle aria-label="一時停止"><i class="ico pause"></i></button>
+        <input type="range" class="seek" data-seek min="0" max="1000" value="0" aria-label="再生位置">
+        <button type="button" class="ctl ctl-text" data-mute>音を消す</button>
+        <button type="button" class="ctl ctl-text" data-full>全画面</button>
       </div>
+      <button type="button" class="close" data-close hidden>閉じる</button>
+      <div class="selector" data-selector role="tablist" aria-label="作品を選ぶ"></div>
     </section>
+
+    <!-- 選んでいる作品の説明 -->
+    <section class="info" data-info aria-live="polite"></section>
 
     <!-- 自己紹介のひとこと -->
     <section class="statement" data-scene="Statement">
       <p class="statement-en" data-reveal>Story, Sound &amp; Characters.</p>
       <h1 class="statement-title" data-reveal="type"><span>記憶に残る、</span><span>アニメを。</span></h1>
-      <p class="statement-body" data-reveal>
+      <p class="statement-body" data-lit>
         ポコAIは、企画・脚本・演出から映像づくり、音、編集までを手がけるアニメの作り手です。
         見る人が迷わずに物語を追えるように、映像の流れと物語の組み立てを大切にしています。
         SFホラーコメディ、ブラックなラブコメ、三つ巴の頭脳戦。ジャンルは違っても、
@@ -68,11 +70,20 @@
       </p>
     </section>
 
+    <!-- 場面写真のフィルム：下に進むと横に流れる -->
+    <section class="film" data-film data-scene="Scenes" aria-label="場面写真">
+      <div class="film-pin">
+        <h2 class="film-title"><span class="en">Scenes</span>場面写真</h2>
+        <div class="film-track" data-film-track></div>
+      </div>
+    </section>
+
     <!-- 受賞 -->
     <section class="section" id="awards" data-scene="Awards">
       <h2 class="section-title" data-reveal="glitch"><span class="en">Awards</span>受賞歴</h2>
       <ol class="awards">
         <li class="award" data-reveal>
+          <div class="award-img" style="background-image:url(media/love-eats-2.jpg)" aria-hidden="true"></div>
           <p class="award-prize">入選</p>
           <div class="award-body">
             <p class="award-contest">GMO Design Award 2026　ビジュアル部門</p>
@@ -81,6 +92,7 @@
           </div>
         </li>
         <li class="award" data-reveal>
+          <div class="award-img" style="background-image:url(media/earth-jack-2.jpg)" aria-hidden="true"></div>
           <p class="award-prize">Best Story賞</p>
           <div class="award-body">
             <p class="award-contest">COLOTEK（コロテック）AIアニメコンテスト</p>
@@ -165,6 +177,6 @@
     <p>© ポコAI</p>
   </footer>
 
-  <script src="main.js"></script>
+  <script src="main.js?v=20261225"></script>
 </body>
 </html>
