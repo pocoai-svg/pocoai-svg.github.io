@@ -5,7 +5,7 @@ const WORKS = [
     video: ["media/habit-hevc.mp4", "media/habit.mp4"],
     // 音なしで流すときは、最後の黒い画面に入る前に最初へ戻す（音ありは最後まで流す）
     quietEnd: 80.5,
-    cover: "media/habit-0.jpg",
+    cover: "media/habit-cover.jpg",
     title: "習性",
     en: "habit",
     genre: "心理ホラー",
@@ -216,7 +216,7 @@ const stage = (function () {
     }
     const award = w.badges.find((x) => x.award);
     const mark = award ? award.mark : w.mark;
-    if (mark) t.append(el("span", "sel-award", mark));
+    if (mark) t.append(el("span", w.mark ? "sel-award at-right" : "sel-award", mark));
     const txt = el("div", "sel-text");
     txt.append(el("span", "sel-no", String(i + 1).padStart(2, "0")), el("span", "sel-title", w.title), el("span", "sel-genre", w.genre));
     b.append(t, txt, el("div", "sel-bar"));

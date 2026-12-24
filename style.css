@@ -321,6 +321,7 @@ html.is-watching .site-header, html.is-watching .hud, html.on-stage .hud { opaci
 .sel-title { font-family: var(--serif); font-weight: 700; font-size: clamp(13px, 1.25vw, 18px); letter-spacing: .04em; white-space: nowrap; }
 .sel-genre { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
 .sel-award { position: absolute; top: 0; left: 0; padding: 0 7px; background: var(--accent); font-size: 11px; line-height: 1.8; color: #0a0a0d; }
+.sel-award.at-right { left: auto; right: 0; } /* 絵の顔に重ねない */
 
 /* 選んでいる作品の説明 */
 .info {
